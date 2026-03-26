@@ -1,8 +1,12 @@
 using OrderProcessorWithStrategy.Services;
+using OrderProcessorWithStrategy.Strategy;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<IOrderProcessorService, OrderProcessorService>();
+builder.Services.AddTransient<IOrderProcessorService, OrderProcessorService>();
+builder.Services.AddTransient<IShippingStrategy, FedExShippingStrategy>();
+builder.Services.AddTransient<IShippingStrategy, UPSShippingStrategy>();
+builder.Services.AddTransient<IShippingStrategy, DHLShippingStrategy>();
 
 // Add services to the container.
 

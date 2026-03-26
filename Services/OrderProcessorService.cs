@@ -1,36 +1,23 @@
 using OrderProcessorWithStrategy.Models;
+using OrderProcessorWithStrategy.Strategy;
 
 namespace OrderProcessorWithStrategy.Services;
 
 public class OrderProcessorService : IOrderProcessorService
 {
+
+    private readonly Dictionary<string, IShippingStrategy> _shippingStrategies;
+
+    public OrderProcessorService(IEnumerable<IShippingStrategy> shippingStrategies)
+    {
+        _shippingStrategies = shippingStrategies.ToDictionary(s => s.ProviderName, s => s);
+    }
     public decimal CalculateShippingCost(Order order, string shippingProvider)
     {
-        switch (shippingProvider)
+        if (!_shippingStrategies.TryGetValue(shippingProvider, out var strategy))
         {
-            case "FedEx":
-                return CalculateFedExShippingCost(order);
-            case "UPS":
-                return CalculateUPSShippingCost(order);
-            case "DHL":
-                return CalculateDHLShippingCost(order);
-            default:
-                throw new ArgumentException("Invalid shipping provider");
+                    throw new ArgumentException($"Shipping provider '{shippingProvider}' not found.");
         }
-    }
-
-    private decimal CalculateFedExShippingCost(Order order)
-    {
-        return order.TotalWeight * 0.5m;
-    }
-
-    private decimal CalculateUPSShippingCost(Order order)
-    {
-        return order.TotalWeight * 0.4m;
-    }
-
-    private decimal CalculateDHLShippingCost(Order order)
-    {
-        return order.TotalWeight * 0.6m;
+        return strategy.CalculateShippingCost(order);
     }
 }
