@@ -1,4 +1,8 @@
+using OrderProcessorWithStrategy.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IOrderProcessorService, OrderProcessorService>();
 
 // Add services to the container.
 
